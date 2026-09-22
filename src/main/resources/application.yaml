@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: acai-backend
+  config:
+    import: optional:file:.env[.properties]
+
+  profiles:
+    active:
+      - local
+  docker:
+    compose:
+      enabled: false
