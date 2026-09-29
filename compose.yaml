@@ -1,0 +1,25 @@
+version: "3.8"
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: keycloak_app
+    command:
+      - start-dev
+    environment:
+      KC_DB: oracle
+      KC_DB_URL: ${KC_DB_URL}
+      JAVA_OPTS: '-Doracle.net.tns_admin=/opt/keycloak/conf/wallet -Doracle.net.ssl_server_dn_match=true'
+      KC_DB_USERNAME: ${KC_DB_USERNAME}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
+      KC_HTTP_ENABLED: 'true'
+      KC_HOSTNAME_DEBUG: 'true'
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+    ports:
+      - "9090:8080"
+    volumes:
+      - ./themes:/opt/keycloak/themes
+      - ./wallet:/opt/keycloak/conf/wallet
+      - ./providers:/opt/keycloak/providers
+    restart: unless-stopped
