@@ -3,6 +3,8 @@ package com.br.acaibackend.entities;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.List;
+
 @Entity
 @Table(name = "tb_categoria")
 @Getter
@@ -16,4 +18,7 @@ public class Categoria extends EntidadeBase<Long> {
 
     @Column(nullable = false)
     private String imagemUrl;
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "categoria")
+    private List<Produto> produtos;
 }
