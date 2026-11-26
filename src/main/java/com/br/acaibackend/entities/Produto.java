@@ -14,7 +14,10 @@ import java.util.List;
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
 @Builder(builderMethodName = "create")
 public class Produto extends EntidadeBase<Long> {
+    @Column(unique = true, nullable = false)
     private String nome;
+
+    private String subtitulo;
 
     private String descricao;
 
@@ -26,7 +29,12 @@ public class Produto extends EntidadeBase<Long> {
     private Categoria categoria;
 
     @ManyToMany(fetch = FetchType.LAZY)
-    private List<ProdutoAcompanhamento> produtoAcompanhamentos;
+    @JoinTable(
+            name = "tb_produto_acompanhamento",
+            joinColumns = @JoinColumn(name = "produto_id"),
+            inverseJoinColumns = @JoinColumn(name = "acompanhamento_id")
+    )
+    private List<Acompanhamento> acompanhamentos;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "produto", cascade = CascadeType.ALL)
     private List<ProdutoTamanho> produtoTamanhos;
