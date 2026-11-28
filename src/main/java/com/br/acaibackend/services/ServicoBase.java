@@ -1,6 +1,7 @@
 package com.br.acaibackend.services;
 
 import com.br.acaibackend.entities.EntidadeBase;
+import com.br.acaibackend.exceptions.EntidadeNaoEncontradaException;
 import com.br.acaibackend.mappers.TradutorBase;
 import com.br.acaibackend.repositories.RepositorioBase;
 import jakarta.persistence.EntityNotFoundException;
@@ -55,6 +56,6 @@ public abstract class ServicoBase<Entidade extends EntidadeBase<Long>, Requisica
 
     protected Entidade buscarEntidadePorPublicId(UUID publicId) {
         return repositorioBase.findByPublicId(publicId)
-                .orElseThrow(() -> new EntityNotFoundException("Registro não encontrado com o publicId: " + publicId));
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Registro não encontrado com o publicId: " + publicId));
     }
 }
