@@ -4,7 +4,10 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "TB_PRODUTO")
@@ -34,8 +37,10 @@ public class Produto extends EntidadeBase<Long> {
             joinColumns = @JoinColumn(name = "produto_id"),
             inverseJoinColumns = @JoinColumn(name = "acompanhamento_id")
     )
-    private List<Acompanhamento> acompanhamentos;
+    @Builder.Default
+    private Set<Acompanhamento> acompanhamentos =  new HashSet<>();
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "produto", cascade = CascadeType.ALL)
-    private List<ProdutoTamanho> produtoTamanhos;
+    @Builder.Default
+    private List<ProdutoTamanho> produtoTamanhos = new ArrayList<>();
 }

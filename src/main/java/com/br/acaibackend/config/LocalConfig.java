@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Profile;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Profile("local")
 @Configuration
@@ -78,7 +79,7 @@ public class LocalConfig implements CommandLineRunner {
                         .precoBase(BigDecimal.valueOf(10))
                         .imagemUrl("https://images.pexels.com/photos/11094181/pexels-photo-11094181.jpeg")
                         .categoria(categoria)
-                        .acompanhamentos(produtoAcompanhamentoRepositorio.saveAll(produtoAcompanhamentos))
+                        .acompanhamentos(produtoAcompanhamentos.stream().collect(Collectors.toSet()))
                         .build()
         );
 

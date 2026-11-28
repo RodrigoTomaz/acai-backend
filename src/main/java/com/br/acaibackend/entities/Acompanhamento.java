@@ -12,6 +12,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
+@EqualsAndHashCode(of = "nome")
 @Builder(builderMethodName = "create")
 public class Acompanhamento extends EntidadeBase<Long> {
     private String nome;

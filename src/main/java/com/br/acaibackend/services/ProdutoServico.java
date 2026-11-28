@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class ProdutoServico extends ServicoBase<Produto, ProdutoDtos.Requisicao, ProdutoDtos.Resposta> {
@@ -45,7 +46,7 @@ public class ProdutoServico extends ServicoBase<Produto, ProdutoDtos.Requisicao,
 
         List<Acompanhamento> acompanhamentos = acompanhamentoServico.buscarTodosPeloPublicId(requisicao.acompanhamentos());
 
-        produto.setAcompanhamentos(acompanhamentos);
+        produto.setAcompanhamentos(acompanhamentos.stream().collect(Collectors.toSet()));
 
         produto.setCategoria(categoria);
 
@@ -67,9 +68,26 @@ public class ProdutoServico extends ServicoBase<Produto, ProdutoDtos.Requisicao,
     }
 
     @Override
+    @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public ProdutoDtos.Resposta atualizar(UUID publicId, ProdutoDtos.Requisicao requisicao) {
-        return super.atualizar(publicId, requisicao);
+        Produto produto = this.buscarEntidadePorPublicId(publicId);
+
+        Categoria categoria = categoriaServico.buscarEntidadePorPublicId(requisicao.categoria());
+
+        List<Acompanhamento> acompanhamentos = acompanhamentoServico.buscarTodosPeloPublicId(requisicao.acompanhamentos());
+
+        mapperBase.atualizarEntidade(requisicao, produto);
+
+        produto.setCategoria(categoria);
+
+        produto.getAcompanhamentos().clear();
+
+        produto.getAcompanhamentos().addAll(acompanhamentos);
+
+        produto = repositorioBase.saveAndFlush(produto);
+
+        return mapperBase.paraResposta( produto );
     }
 
     @Override
