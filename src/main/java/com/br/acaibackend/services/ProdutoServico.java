@@ -97,6 +97,14 @@ public class ProdutoServico extends ServicoBase<Produto, ProdutoDtos.Requisicao,
     }
 
     public List<ProdutoDtos.ProdutoCatalogo> buscarProdutosCatalogo() {
-        return produtoTradutor.paraProdutosCatalogo(produtoRepositorio.buscarProdutosCatalogo());
+        return produtoTradutor.paraProdutosCatalogo( produtoRepositorio.buscarProdutosCatalogo() );
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('CUSTUMER', 'ADMIN')")
+    public List<ProdutoDtos.ProdutoCatalogo> buscarProdutoPorCategoria(UUID categoriaPublicId) {
+        List<Produto> produtos = produtoRepositorio.buscarProdutosCatalogoPorCategoria(categoriaPublicId);
+
+        return produtoTradutor.paraProdutosCatalogo( produtos );
     }
 }
