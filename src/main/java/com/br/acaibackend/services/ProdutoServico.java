@@ -4,7 +4,6 @@ import com.br.acaibackend.dtos.ProdutoDtos;
 import com.br.acaibackend.entities.Acompanhamento;
 import com.br.acaibackend.entities.Categoria;
 import com.br.acaibackend.entities.Produto;
-import com.br.acaibackend.exceptions.EntidadeNaoEncontradaException;
 import com.br.acaibackend.mappers.ProdutoTradutor;
 import com.br.acaibackend.mappers.TradutorBase;
 import com.br.acaibackend.repositories.ProdutoRepositorio;
@@ -37,8 +36,8 @@ public class ProdutoServico extends ServicoBase<Produto, ProdutoDtos.Requisicao,
     }
 
     @Override
-    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public ProdutoDtos.Resposta criar(ProdutoDtos.Requisicao requisicao) {
         Produto produto = produtoTradutor.paraEntidade(requisicao);
 
@@ -56,13 +55,15 @@ public class ProdutoServico extends ServicoBase<Produto, ProdutoDtos.Requisicao,
     }
 
     @Override
-    @PreAuthorize("hasAnyRole('CUSTUMER', 'ADMIN')")
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyRole('COSTUMER', 'ADMIN')")
     public List<ProdutoDtos.Resposta> listar() {
         return super.listar();
     }
 
     @Override
-    @PreAuthorize("hasAnyRole('CUSTUMER', 'ADMIN')")
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyRole('COSTUMER', 'ADMIN')")
     public ProdutoDtos.Resposta buscarPorPublicId(UUID publicId) {
         return super.buscarPorPublicId(publicId);
     }
@@ -91,17 +92,18 @@ public class ProdutoServico extends ServicoBase<Produto, ProdutoDtos.Requisicao,
     }
 
     @Override
+    @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public void deletar(UUID publicId) {
         super.deletar(publicId);
     }
 
+    @Transactional(readOnly = true)
     public List<ProdutoDtos.ProdutoCatalogo> buscarProdutosCatalogo() {
         return produtoTradutor.paraProdutosCatalogo( produtoRepositorio.buscarProdutosCatalogo() );
     }
 
-    @Transactional
-    @PreAuthorize("hasAnyRole('CUSTUMER', 'ADMIN')")
+    @Transactional(readOnly = true)
     public List<ProdutoDtos.ProdutoCatalogo> buscarProdutoPorCategoria(UUID categoriaPublicId) {
         List<Produto> produtos = produtoRepositorio.buscarProdutosCatalogoPorCategoria(categoriaPublicId);
 
