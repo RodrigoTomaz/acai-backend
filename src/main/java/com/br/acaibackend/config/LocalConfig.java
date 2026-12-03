@@ -3,6 +3,7 @@ package com.br.acaibackend.config;
 import com.br.acaibackend.entities.Acompanhamento;
 import com.br.acaibackend.entities.Categoria;
 import com.br.acaibackend.entities.Produto;
+import com.br.acaibackend.entities.ProdutoTamanho;
 import com.br.acaibackend.repositories.AcompanhamentoRepositorio;
 import com.br.acaibackend.repositories.CategoriaRepositorio;
 import com.br.acaibackend.repositories.ProdutoRepositorio;
@@ -71,18 +72,31 @@ public class LocalConfig implements CommandLineRunner {
 
         List<Acompanhamento> produtoAcompanhamentos = produtoAcompanhamentoRepositorio.findAll().subList(0, 1);
 
-        List<Produto> produtos = List.of(
-                Produto.create()
-                        .nome("Creme de Açai")
-                        .subtitulo("Batido na hora, cremoso e super refrescante")
-                        .descricao("Nosso clássico açai do Pará 100% puro, batido com xarope de guaraná suave ou sem açucar.")
-                        .precoBase(BigDecimal.valueOf(10))
-                        .imagemUrl("https://images.pexels.com/photos/11094181/pexels-photo-11094181.jpeg")
-                        .categoria(categoria)
-                        .acompanhamentos(produtoAcompanhamentos.stream().collect(Collectors.toSet()))
-                        .build()
-        );
+        Produto produto = Produto.create()
+                .nome("Creme de Açai")
+                .subtitulo("Batido na hora, cremoso e super refrescante")
+                .descricao("Nosso clássico açai do Pará 100% puro, batido com xarope de guaraná suave ou sem açucar.")
+                .precoBase(BigDecimal.valueOf(10))
+                .imagemUrl("https://images.pexels.com/photos/11094181/pexels-photo-11094181.jpeg")
+                .categoria(categoria)
+                .acompanhamentos(produtoAcompanhamentos.stream().collect(Collectors.toSet()))
+                .build();
 
-        produtoRepositorio.saveAll(produtos);
+        produto.setProdutoTamanhos(List.of(
+                ProdutoTamanho.create()
+                        .nome("Pequeno 300ml")
+                        .preco(BigDecimal.valueOf(10))
+                        .descricao("Tamanho pequeno")
+                        .produto(produto)
+                        .build(),
+                ProdutoTamanho.create()
+                        .nome("Médio 500ml")
+                        .preco(BigDecimal.valueOf(16))
+                        .descricao("Tamanho médio")
+                        .produto(produto)
+                        .build()
+        ));
+
+        produtoRepositorio.save(produto);
     }
 }

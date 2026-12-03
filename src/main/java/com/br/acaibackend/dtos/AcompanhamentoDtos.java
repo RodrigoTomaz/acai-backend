@@ -21,4 +21,10 @@ public class AcompanhamentoDtos {
             String nome,
             BigDecimal preco
     ) { }
+
+    public record AcompanhamentoCatalogo(
+            UUID publicId,
+            String nome,
+            BigDecimal preco
+    ) { }
 }

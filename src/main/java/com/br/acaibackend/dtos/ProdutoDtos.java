@@ -1,9 +1,7 @@
 package com.br.acaibackend.dtos;
 
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -25,7 +23,7 @@ public class ProdutoDtos {
             String imagemUrl,
             @NotNull
             UUID categoria,
-            @NotEmpty
+            @NotNull
             Set<UUID> acompanhamentos
     ) { }
 
@@ -44,7 +42,12 @@ public class ProdutoDtos {
             UUID publicId,
             String nome,
             String subtitulo,
+            String descricao,
             BigDecimal precoBase,
-            String imagemUrl
+            String imagemUrl,
+            UUID categoriaPublicId,
+            String categoriaNome,
+            List<ProdutoTamanhoDtos.TamanhoCatalogo> tamanhos,
+            List<AcompanhamentoDtos.AcompanhamentoCatalogo> acompanhamentos
     ) {}
 }

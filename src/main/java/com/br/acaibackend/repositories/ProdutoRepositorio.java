@@ -11,13 +11,15 @@ import java.util.UUID;
 
 @Repository
 public interface ProdutoRepositorio extends RepositorioBase<Produto, Long> {
+    @EntityGraph(attributePaths = {"categoria", "produtoTamanhos", "acompanhamentos"})
     @Query("""
-        SELECT p FROM Produto p
+        SELECT DISTINCT p FROM Produto p
     """)
     List<Produto> buscarProdutosCatalogo();
 
+    @EntityGraph(attributePaths = {"categoria", "produtoTamanhos", "acompanhamentos"})
     @Query("""
-        SELECT p FROM Produto p 
+        SELECT DISTINCT p FROM Produto p
             WHERE p.categoria.publicId = :categoriaPublicId
     """)
     List<Produto> buscarProdutosCatalogoPorCategoria(@Param("categoriaPublicId") UUID categoriaPublicId);

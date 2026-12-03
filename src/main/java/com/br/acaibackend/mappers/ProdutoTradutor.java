@@ -6,19 +6,20 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Mapper(
         componentModel = "spring",
         uses = {
-                AcompanhamentoTradutor.class
+                AcompanhamentoTradutor.class,
+                ProdutoTamanhoTradutor.class
         }
 )
 public interface ProdutoTradutor extends TradutorBase<Produto, ProdutoDtos.Requisicao, ProdutoDtos.Resposta> {
     @Override
     @Mapping(target = "categoria", ignore = true)
     @Mapping(target = "acompanhamentos", source = "acompanhamentos", ignore = true)
+    @Mapping(target = "produtoTamanhos", ignore = true)
     Produto paraEntidade(ProdutoDtos.Requisicao requesicao);
 
     @Override
@@ -28,18 +29,16 @@ public interface ProdutoTradutor extends TradutorBase<Produto, ProdutoDtos.Requi
     @Override
     @Mapping(target = "categoria", ignore = true)
     @Mapping(target = "acompanhamentos", source = "acompanhamentos", ignore = true)
+    @Mapping(target = "produtoTamanhos", ignore = true)
     Produto atualizarEntidade(
             ProdutoDtos.Requisicao requisicao,
             @MappingTarget Produto produto
     );
 
-    default List<ProdutoDtos.ProdutoCatalogo> paraProdutosCatalogo(List<Produto> produtos) {
-        List<ProdutoDtos.ProdutoCatalogo> produtoCatalogo = new ArrayList<>( produtos.size() );
+    @Mapping(target = "categoriaPublicId", source = "categoria.publicId")
+    @Mapping(target = "categoriaNome", source = "categoria.nome")
+    @Mapping(target = "tamanhos", source = "produtoTamanhos")
+    ProdutoDtos.ProdutoCatalogo paraProdutoCatalogo(Produto produto);
 
-        for (Produto produto : produtos) {
-            produtoCatalogo.add( new ProdutoDtos.ProdutoCatalogo(produto.getPublicId(), produto.getNome(), produto.getSubtitulo(), produto.getPrecoBase(), produto.getImagemUrl()));
-        }
-
-        return produtoCatalogo;
-    };
+    List<ProdutoDtos.ProdutoCatalogo> paraProdutosCatalogo(List<Produto> produtos);
 }

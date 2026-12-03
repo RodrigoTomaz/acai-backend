@@ -14,4 +14,6 @@ public interface AcompanhamentoTradutor extends TradutorBase<Acompanhamento, Aco
     default List<AcompanhamentoDtos.Resposta> entidadeListaParaRespostaLista(Set<Acompanhamento> acompanhamentos) {
         return acompanhamentos.stream().map(this::paraResposta).toList();
     }
+
+    AcompanhamentoDtos.AcompanhamentoCatalogo paraAcompanhamentoCatalogo(Acompanhamento acompanhamento);
 }

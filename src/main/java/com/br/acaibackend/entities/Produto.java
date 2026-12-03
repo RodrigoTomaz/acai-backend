@@ -40,7 +40,7 @@ public class Produto extends EntidadeBase<Long> {
     @Builder.Default
     private Set<Acompanhamento> acompanhamentos =  new HashSet<>();
 
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "produto", cascade = CascadeType.ALL)
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "produto", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<ProdutoTamanho> produtoTamanhos = new ArrayList<>();
 }
