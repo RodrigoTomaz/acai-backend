@@ -1,16 +1,13 @@
 package com.br.acaibackend.controller;
 
 import com.br.acaibackend.dtos.EnderecoDtos;
-import com.br.acaibackend.entities.Endereco;
 import com.br.acaibackend.services.EnderecoServico;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
@@ -18,44 +15,68 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/enderecos")
-public class EnderecoController extends ControllerBase<Endereco, EnderecoDtos.Requisicao, EnderecoDtos.Resposta, EnderecoServico>{
+public class EnderecoController {
+    private final EnderecoServico service;
+
     protected EnderecoController(EnderecoServico service) {
-        super(service);
+        this.service = service;
     }
 
-    @Override
-    @PreAuthorize("hasAnyRole('COSTUMER', 'ADMIN')")
-    public ResponseEntity<EnderecoDtos.Resposta> criar(EnderecoDtos.Requisicao requisicao) {
-        return super.criar(requisicao);
+    @PostMapping
+    public ResponseEntity<EnderecoDtos.Resposta> criar(
+            @RequestBody @Valid EnderecoDtos.Requisicao requisicao,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        EnderecoDtos.Resposta resposta = service.criarParaUsuario(requisicao, usuarioId(jwt));
+        return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
     }
 
-    @Override
-    @PreAuthorize("hasAnyRole('ADMIN')")
+    @GetMapping
     public ResponseEntity<List<EnderecoDtos.Resposta>> listar() {
-        return super.listar();
+        return ResponseEntity.ok(service.listar());
     }
 
     @GetMapping("/usuario")
-    @PreAuthorize("hasAnyRole('COSTUMER', 'ADMIN')")
     public ResponseEntity<List<EnderecoDtos.Resposta>> listarPorUsuario(@AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.ok(service.listarPorUsuario(UUID.fromString(jwt.getSubject())));
+        return ResponseEntity.ok(service.listarPorUsuario(usuarioId(jwt)));
     }
 
-    @Override
-    @PreAuthorize("hasAnyRole('COSTUMER', 'ADMIN')")
-    public ResponseEntity<EnderecoDtos.Resposta> buscarPorId(UUID publicId) {
-        return super.buscarPorId(publicId);
+    @GetMapping("/{publicId}")
+    public ResponseEntity<EnderecoDtos.Resposta> buscarPorId(
+            @PathVariable UUID publicId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        EnderecoDtos.Resposta resposta = service.buscarPorIdParaUsuario(
+                publicId,
+                usuarioId(jwt)
+        );
+        return ResponseEntity.ok(resposta);
     }
 
-    @Override
-    @PreAuthorize("hasAnyRole('COSTUMER', 'ADMIN')")
-    public ResponseEntity<EnderecoDtos.Resposta> atualizar(UUID publicId, EnderecoDtos.Requisicao requisicao) {
-        return super.atualizar(publicId, requisicao);
+    @PutMapping("/{publicId}")
+    public ResponseEntity<EnderecoDtos.Resposta> atualizar(
+            @PathVariable UUID publicId,
+            @RequestBody @Valid EnderecoDtos.Requisicao requisicao,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        EnderecoDtos.Resposta resposta = service.atualizarParaUsuario(
+                publicId,
+                requisicao,
+                usuarioId(jwt)
+        );
+        return ResponseEntity.ok(resposta);
     }
 
-    @Override
-    @PreAuthorize("hasAnyRole('COSTUMER', 'ADMIN')")
-    public ResponseEntity<Void> deletar(UUID publicId) {
-        return super.deletar(publicId);
+    @DeleteMapping("/{publicId}")
+    public ResponseEntity<Void> deletar(
+            @PathVariable UUID publicId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        service.deletarParaUsuario(publicId, usuarioId(jwt));
+        return ResponseEntity.noContent().build();
+    }
+
+    private UUID usuarioId(Jwt jwt) {
+        return UUID.fromString(jwt.getSubject());
     }
 }
