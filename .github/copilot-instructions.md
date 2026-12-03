@@ -1,0 +1,1 @@
+Antes de responder ou alterar código neste repositório, leia `CONTEXT.md` na raiz e siga também as instruções de `AGENTS.md`. Confirme contratos e padrões no código atual; não invente funcionalidades, endpoints, campos ou permissões.
